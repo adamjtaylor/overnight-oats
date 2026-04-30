@@ -130,8 +130,64 @@ public actor LiveTranscriber {
 
         self.stream = stream
         isRunning = true
-        try await stream.startStreamTranscription()
+
+        // `startStreamTranscription()` blocks for the lifetime of the recording
+        // (it owns the realtime decoder loop). Run it in a detached task so we
+        // can return the AsyncStream immediately and the caller can flip its
+        // UI state to `.recording`.
+        Task { [weak self] in
+            do {
+                try await stream.startStreamTranscription()
+            } catch {
+                await self?.handleStreamStartFailure(error)
+            }
+        }
+
+        // Voice-processing mode (Apple's AEC + noise suppression + AGC) is a
+        // property of the input node's audio unit. WhisperKit creates and
+        // starts its `AVAudioEngine` inside an internal helper, so we can't
+        // intercept before the engine starts. Workaround: give the engine a
+        // beat to spin up, then briefly pause it, flip voice-processing on,
+        // and restart. Best-effort; logs and continues without VP if anything
+        // throws (some external mic configurations don't support it).
+        if options.enableEchoCancellation {
+            Task { [weak self] in
+                try? await Task.sleep(nanoseconds: 250_000_000)
+                await self?.applyVoiceProcessing()
+            }
+        }
+
         return asyncStream
+    }
+
+    private func applyVoiceProcessing() {
+        guard
+            let processor = whisper?.audioProcessor as? AudioProcessor,
+            let engine = processor.audioEngine
+        else { return }
+        let inputNode = engine.inputNode
+        let wasRunning = engine.isRunning
+        if wasRunning {
+            engine.pause()
+        }
+        do {
+            try inputNode.setVoiceProcessingEnabled(true)
+        } catch {
+            // Some external mic configurations refuse VP. Restart and continue
+            // without echo cancellation rather than killing the recording.
+            if wasRunning { try? engine.start() }
+            return
+        }
+        if wasRunning {
+            try? engine.start()
+        }
+    }
+
+    private func handleStreamStartFailure(_ error: Error) {
+        continuation?.finish()
+        continuation = nil
+        stream = nil
+        isRunning = false
     }
 
     /// Stop the live transcription loop. Idempotent.

@@ -13,6 +13,13 @@ public struct TranscriberOptions: Sendable {
     /// Enable speaker diarization. Phase 7. Currently a no-op flag.
     public var enableDiarization: Bool
 
+    /// Enable Apple's voice-processing mode on the mic input. This activates
+    /// system-level acoustic echo cancellation, noise suppression, and AGC —
+    /// the same stack FaceTime / Zoom use. With AEC on, the mic stops
+    /// transcribing audio coming back through the speakers when meeting in
+    /// mic-only mode without headphones.
+    public var enableEchoCancellation: Bool
+
     /// Override of the model storage directory. Defaults to
     /// `~/Library/Application Support/OvernightOats/Models/`.
     public var modelsDirectory: URL?
@@ -21,11 +28,13 @@ public struct TranscriberOptions: Sendable {
         modelName: String? = nil,
         language: String? = nil,
         enableDiarization: Bool = false,
+        enableEchoCancellation: Bool = true,
         modelsDirectory: URL? = nil
     ) {
         self.modelName = modelName
         self.language = language
         self.enableDiarization = enableDiarization
+        self.enableEchoCancellation = enableEchoCancellation
         self.modelsDirectory = modelsDirectory
     }
 

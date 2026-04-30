@@ -1,4 +1,4 @@
-.PHONY: project open build run test clean fmt deps
+.PHONY: project open build run release install test clean fmt deps
 
 PROJECT := OvernightOats.xcodeproj
 SCHEME := OvernightOats
@@ -16,6 +16,17 @@ build: project
 run: build
 	@echo "Launching OvernightOats..."
 	@xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Debug -showBuildSettings 2>/dev/null | grep -m1 BUILT_PRODUCTS_DIR | awk '{print $$3}' | xargs -I {} open "{}/OvernightOats.app"
+
+release: project
+	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release -destination 'platform=macOS' build
+
+install: release
+	@RELEASE_APP=$$(xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release -showBuildSettings 2>/dev/null | awk '/BUILT_PRODUCTS_DIR/{print $$3}' | head -1)/OvernightOats.app && \
+	  echo "Installing $$RELEASE_APP → /Applications/OvernightOats.app" && \
+	  pkill -f OvernightOats || true; sleep 1; \
+	  rm -rf /Applications/OvernightOats.app && \
+	  ditto "$$RELEASE_APP" /Applications/OvernightOats.app && \
+	  echo "Done. Launch: open /Applications/OvernightOats.app"
 
 test:
 	swift test

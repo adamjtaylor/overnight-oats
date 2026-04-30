@@ -33,3 +33,7 @@ Recordings/
 
 # Plan / scratch (we keep planning notes outside the repo)
 plans/
+
+# debug captures
+sample.log
+*.sample.txt

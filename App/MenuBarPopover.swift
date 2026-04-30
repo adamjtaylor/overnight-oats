@@ -56,7 +56,7 @@ struct MenuBarPopover: View {
             }
 
             HStack {
-                Button("History") { openWindow(id: WindowID.history.rawValue) }
+                Button("Library") { openWindow(id: WindowID.library.rawValue) }
                 Spacer()
                 Button("Settings") {
                     NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)

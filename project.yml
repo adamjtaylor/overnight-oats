@@ -35,9 +35,9 @@ targets:
       - path: App
         excludes:
           - "**/*.md"
-    resources:
       - path: Templates
         type: folder
+        buildPhase: resources
     info:
       path: App/Info.plist
       properties:
@@ -46,7 +46,7 @@ targets:
         CFBundleShortVersionString: "0.1.0"
         CFBundleVersion: "1"
         LSMinimumSystemVersion: "14.4"
-        LSUIElement: true
+        LSUIElement: false
         NSMicrophoneUsageDescription: "overnight oats needs microphone access to transcribe meetings on-device."
         NSSpeechRecognitionUsageDescription: "overnight oats uses on-device speech recognition to transcribe meetings. Audio never leaves your Mac."
     settings:
