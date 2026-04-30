@@ -1,0 +1,75 @@
+name: OvernightOats
+options:
+  deploymentTarget:
+    macOS: "14.4"
+  bundleIdPrefix: com.adamtaylor.overnightoats
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    DEAD_CODE_STRIPPING: YES
+    CLANG_ENABLE_MODULES: YES
+    ENABLE_HARDENED_RUNTIME: YES
+
+packages:
+  WhisperKit:
+    url: https://github.com/argmaxinc/WhisperKit
+    from: 0.13.0
+  GRDB:
+    url: https://github.com/groue/GRDB.swift
+    from: 7.0.0
+  Ollama:
+    url: https://github.com/mattt/ollama-swift
+    from: 1.5.0
+  Local:
+    path: .
+
+targets:
+  OvernightOats:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+        excludes:
+          - "**/*.md"
+    resources:
+      - path: Templates
+        type: folder
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleName: OvernightOats
+        CFBundleDisplayName: overnight oats
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        LSMinimumSystemVersion: "14.4"
+        LSUIElement: true
+        NSMicrophoneUsageDescription: "overnight oats needs microphone access to transcribe meetings on-device."
+        NSSpeechRecognitionUsageDescription: "overnight oats uses on-device speech recognition to transcribe meetings. Audio never leaves your Mac."
+    settings:
+      base:
+        CODE_SIGN_ENTITLEMENTS: App/OvernightOats.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: com.adamtaylor.overnightoats
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        MACOSX_DEPLOYMENT_TARGET: "14.4"
+        CODE_SIGN_STYLE: Automatic
+    dependencies:
+      - package: WhisperKit
+        product: WhisperKit
+      - package: GRDB
+        product: GRDB
+      - package: Ollama
+        product: Ollama
+      - package: Local
+        product: AudioCapture
+      - package: Local
+        product: Transcription
+      - package: Local
+        product: NotesProcessing
+      - package: Local
+        product: Storage
+      - package: Local
+        product: OvernightOatsCore

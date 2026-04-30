@@ -1,0 +1,35 @@
+# Xcode / SPM build artefacts
+.build/
+.swiftpm/
+DerivedData/
+build/
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+*.xcuserstate
+Package.resolved
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Local app data (when run from source)
+~/Library/Application Support/OvernightOats/
+
+# Models / large blobs we never want in git
+Models/
+*.mlmodelc
+*.mlpackage
+*.gguf
+
+# Temporary recordings used during dev
+Recordings/
+*.flac
+*.wav
+*.m4a
+
+# Plan / scratch (we keep planning notes outside the repo)
+plans/
