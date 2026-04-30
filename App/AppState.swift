@@ -30,7 +30,26 @@ final class AppState {
     var lastSavedFolder: URL?
     var processedNotesPreview: String = ""
 
-    private var transcriber: LiveTranscriber?
+    private enum ActiveTranscriber {
+        case mic(LiveTranscriber)
+        case combined(WindowedTranscriber)
+
+        func stop() async {
+            switch self {
+            case .mic(let t): await t.stop()
+            case .combined(let t): await t.stop()
+            }
+        }
+
+        func modelName() async -> String {
+            switch self {
+            case .mic(let t): return await t.modelName
+            case .combined(let t): return await t.modelName
+            }
+        }
+    }
+
+    private var transcriber: ActiveTranscriber?
     private var streamTask: Task<Void, Never>?
     private var meetingStore: MeetingStore?
 
@@ -55,13 +74,24 @@ final class AppState {
         statusMessage = "Loading transcription model…"
 
         let opts = TranscriberOptions()
-        let transcriber = LiveTranscriber(options: opts)
-        self.transcriber = transcriber
+        let mode = captureMode
 
         streamTask = Task { [weak self] in
             do {
-                let stream = try await transcriber.startMicTranscription()
+                let stream: AsyncStream<TranscriptUpdate>
+                let active: ActiveTranscriber
+                switch mode {
+                case .micOnly:
+                    let t = LiveTranscriber(options: opts)
+                    stream = try await t.startMicTranscription()
+                    active = .mic(t)
+                case .micAndSystem:
+                    let t = WindowedTranscriber(options: opts)
+                    stream = try await t.startCombinedTranscription()
+                    active = .combined(t)
+                }
                 await MainActor.run {
+                    self?.transcriber = active
                     self?.phase = .recording
                     self?.statusMessage = nil
                 }
@@ -97,8 +127,9 @@ final class AppState {
 
         Task { [weak self] in
             guard let self else { return }
-            await self.transcriber?.stop()
-            let whisperModel = await self.transcriber?.modelName ?? "unknown"
+            let active = self.transcriber
+            await active?.stop()
+            let whisperModel = await active?.modelName() ?? "unknown"
 
             self.streamTask?.cancel()
             self.streamTask = nil

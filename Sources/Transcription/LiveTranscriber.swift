@@ -4,6 +4,7 @@ import OvernightOatsCore
 
 public enum TranscriberError: Error, Sendable {
     case microphonePermissionDenied
+    case screenRecordingPermissionDenied
     case modelLoadFailed(String)
     case alreadyRunning
     case notRunning

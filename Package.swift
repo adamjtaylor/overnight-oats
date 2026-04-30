@@ -31,6 +31,7 @@ let package = Package(
             name: "Transcription",
             dependencies: [
                 "OvernightOatsCore",
+                "AudioCapture",
                 .product(name: "WhisperKit", package: "WhisperKit"),
             ],
             path: "Sources/Transcription"
