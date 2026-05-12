@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="art/AppIcon-1024.png" alt="overnight oats app icon" width="180" />
+</p>
+
 # overnight oats
 
 Local-first macOS meeting transcription. A privacy-preserving replacement for Granola — records, transcribes, and processes meeting notes entirely on-device.
